@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Office · Reference and render</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#161818;color:#f4f4f3;font:14px/1.4 system-ui,sans-serif}
+main{width:min(94%,1520px,calc((100svh - 160px)*1.77778));margin:0 auto;padding:24px 0}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:16px}
+h1{font-size:19px;margin:0;font-weight:540;letter-spacing:-.35px}
+nav{display:flex;gap:2px;background:#252828;padding:4px;border-radius:12px}
+button,a{font:inherit;font-weight:520;color:#d4d9d9;border:none;background:none;padding:7px 14px;border-radius:8px;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#474c4b;color:white}
+a{padding:0;color:#e3edef;text-decoration:underline;text-underline-offset:4px}
+figure{margin:18px 0;position:relative;aspect-ratio:16/9;isolation:isolate;background:#212324;overflow:hidden;border-radius:8px;--split:50%}
+img{position:absolute;display:block;width:100%;height:100%;user-select:none;pointer-events:none}
+#ref{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+input{position:absolute;inset:0;margin:0;opacity:0;cursor:ew-resize;width:100%;height:100%;touch-action:pan-y}
+label{display:block;position:absolute;top:0;left:var(--split);width:2px;height:100%;background:#fff;box-shadow:0 0 6px #0004;pointer-events:none}
+label div{width:42px;height:42px;position:absolute;top:50%;left:1px;transform:translate(-50%,-50%);border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 10px #0003}
+figure:focus-within{outline:2px solid #b8dbfe}
+span{position:absolute;top:16px;padding:6px 12px;color:white;background:#131616ce;border-radius:6px;font-size:12px;pointer-events:none}
+#before{left:16px}#after{right:16px}
+footer{color:#b5bbba;font-size:13px}
+@media(max-width:780px),(max-height:510px){
+main{width:96%;padding:14px 0}
+h1{font-size:16px}
+button{font-size:13px;padding:7px}
+header,footer{flex-wrap:wrap;gap:10px}
+figure{margin:14px 0}
+span{font-size:11px;top:9px;padding:4px 9px}
+#before{left:9px}#after{right:9px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Office comparison</h1>
+<nav aria-label="Camera position">
+<button aria-pressed="true">Aisle</button>
+<button aria-pressed="false">Window desk</button>
+</nav>
+</header>
+<figure>
+<img id="render" alt="Browser render of the reconstructed office">
+<img id="ref" alt="Original office reference with black side bars removed">
+<span id="before">Photograph</span>
+<span id="after">Browser render</span>
+<label for="slider"><div><svg width="22" height="18" fill="none" stroke="#222" stroke-width="1.7" stroke-linejoin="round"><path d="m8 4-5 5 5 5m6-10 5 5-5 5"/></svg></div></label>
+<input id="slider" type="range" min="0" max="100" value="50" step=".1" aria-label="Reveal original photo">
+</figure>
+<footer><div>Drag to compare. The reconstruction omits people.</div><a href="../Office.html?view=1">Open this view in 3D ↗</a></footer>
+</main>
+<script>
+const figure=document.querySelector('figure'),slider=document.querySelector('#slider'),buttons=document.querySelectorAll('button')
+function reveal(){
+  figure.style.setProperty('--split',slider.value+'%')
+  document.getElementById('before').hidden=+slider.value<15
+  document.getElementById('after').hidden=+slider.value>82
+}
+function selectView(i){
+  buttons.forEach((button,j)=>button.setAttribute('aria-pressed',i===j))
+  document.getElementById('render').src='../renders/'+(i?'Window desk':'Aisle')+'.jpg'
+  document.getElementById('ref').src='v2/photo'+(i+1)+'.jpg'
+  document.querySelector('a').href='../Office.html?view='+(i?6:1)
+  slider.value=50
+  reveal()
+}
+buttons.forEach((button,i)=>button.onclick=()=>selectView(i))
+slider.oninput=reveal
+figure.ondblclick=()=>{slider.value=50;reveal()}
+selectView(0)
+</script>
+</body></html>

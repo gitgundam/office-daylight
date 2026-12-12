@@ -1,0 +1,302 @@
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  background: #212528;
+  color: white;
+  overflow: hidden;
+  user-select: none;
+  font:
+    500 14px/1.4 system-ui,
+    -apple-system,
+    sans-serif;
+}
+canvas {
+  position: fixed;
+  inset: 0;
+  touch-action: none;
+  cursor: default;
+}
+body.free-look,
+body.free-look canvas {
+  cursor: none;
+}
+#high-range {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#loading {
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+  background: #212528;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  color: #f3f5f7;
+  transition: opacity 0.32s;
+  pointer-events: none;
+}
+#loading span {
+  border: 2px solid #ffffff44;
+  border-top-color: white;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+#hud {
+  position: fixed;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  left: max(26px, env(safe-area-inset-left));
+  right: max(26px, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transition: opacity 0.45s;
+  pointer-events: none;
+}
+#hud.quiet {
+  opacity: 0;
+}
+.glass,
+dialog {
+  color: white;
+  border: 1px solid #ffffff30;
+  background: #10161baf;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 4px 16px #0001;
+  border-radius: 24px;
+}
+.guide,
+nav,
+.guide span,
+button,
+header {
+  display: flex;
+  align-items: center;
+}
+.guide,
+nav {
+  min-height: 44px;
+  font-size: 13px;
+}
+.guide {
+  gap: 20px;
+  padding: 0 18px;
+}
+.keys {
+  gap: 4px;
+}
+kbd {
+  font: 500 11px system-ui;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  border: 1px solid #ffffff65;
+  border-radius: 5px;
+}
+.keys kbd:last-child,
+.look svg {
+  margin-right: 6px;
+}
+.guide .touch,
+nav .pause,
+.playing .play {
+  display: none;
+}
+.playing .pause {
+  display: block;
+}
+nav {
+  padding: 0 5px;
+}
+body:not(.free-look) #hud:not(.quiet) nav {
+  pointer-events: auto;
+}
+svg {
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  width: 19px;
+  height: 19px;
+}
+button {
+  height: 36px;
+  min-width: 36px;
+  justify-content: center;
+  gap: 7px;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  border-radius: 20px;
+  cursor: pointer;
+  outline-offset: 1px;
+}
+button:hover,
+button:focus-visible {
+  background: #ffffff25;
+}
+#tour {
+  padding: 0 12px 0 9px;
+}
+#tour span {
+  min-width: 58px;
+}
+#tour svg {
+  width: 16px;
+}
+#help {
+  margin-left: 4px;
+  position: relative;
+}
+#help:before {
+  content: '';
+  position: absolute;
+  left: -3px;
+  top: 9px;
+  width: 1px;
+  height: 18px;
+  background: #ffffff38;
+}
+dialog {
+  padding: 22px 26px 26px;
+  width: min(350px, 92vw);
+  background: #11171de0;
+  border-radius: 20px;
+}
+dialog::backdrop {
+  background: #0b182440;
+}
+header {
+  font-size: 16px;
+  justify-content: space-between;
+  font-weight: 620;
+}
+dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 10px;
+  margin: 18px 0 24px;
+  font-size: 13px;
+}
+dd {
+  text-align: right;
+  margin: 0;
+  color: #ced4db;
+}
+#save {
+  background: #ffffff20;
+  width: 100%;
+  height: 40px;
+}
+#save:hover {
+  background: #ffffff38;
+}
+#stick {
+  position: fixed;
+  width: 108px;
+  height: 108px;
+  border: 1px solid #fff9;
+  background: #1113;
+  border-radius: 50%;
+  margin: -54px;
+  pointer-events: none;
+}
+#stick div {
+  margin: 33px;
+  width: 40px;
+  height: 40px;
+  background: #fffc;
+  border-radius: 50%;
+}
+@media (pointer: coarse) {
+  .guide .keys,
+  .guide .look {
+    display: none;
+  }
+  .guide .touch {
+    display: flex;
+  }
+}
+@media (max-width: 570px) {
+  #hud {
+    flex-direction: column;
+    left: 10px;
+    right: 10px;
+    bottom: 16px;
+  }
+  .guide {
+    font-size: 12px;
+    padding: 0 14px;
+    min-height: 36px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #hud,
+  #loading {
+    transition: none;
+  }
+}
+.presets {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0;
+}
+.presets button {
+  flex: 1;
+  border: 1px solid #ffffff36;
+  font-size: 13px;
+  height: 40px;
+}
+.presets kbd {
+  color: #dcdfdf;
+}
+#touchGuide {
+  display: none;
+}
+@media (pointer: coarse) {
+  dialog dl,
+  dialog kbd {
+    display: none;
+  }
+  #touchGuide {
+    display: block;
+    font-weight: 400;
+    color: #dce1e1;
+  }
+}
+
+@media (pointer: fine) {
+  body.free-look nav {
+    display: none;
+  }
+  body:not(.free-look) .guide {
+    display: none;
+  }
+  #hud nav {
+    margin-left: auto;
+  }
+}
+@media (pointer: coarse) {
+  #hud:not(.quiet) nav {
+    pointer-events: auto;
+  }
+}

@@ -1,0 +1,5 @@
+node_modules/
+.venv/
+study/
+dist/
+.DS_Store
