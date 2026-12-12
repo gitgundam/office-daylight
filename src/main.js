@@ -34,7 +34,11 @@ function controls(app) {
   }
   async function fullscreen() {
     if (document.fullscreenElement) await document.exitFullscreen()
-    else if (document.fullscreenEnabled) await document.documentElement.requestFullscreen()
+    else if (document.fullscreenEnabled) {
+      await document.documentElement.requestFullscreen()
+      if (matchMedia('(pointer: coarse)').matches)
+        await screen.orientation?.lock?.('landscape').catch(() => {})
+    }
   }
   const saveLabel = element('save').innerHTML
   let resetSaveLabel

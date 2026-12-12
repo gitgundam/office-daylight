@@ -1,3 +1,4 @@
+import { sideways } from './input.js'
 import { stoneShader } from './stone.js'
 import { surfaceDetail } from './materials.js'
 import { reflections } from './reflections.js'
@@ -110,6 +111,7 @@ export function engine(root, bake) {
   function resize() {
     let w = innerWidth,
       h = innerHeight
+    if (sideways()) [w, h] = [h, w]
     let scale = Math.min(window.devicePixelRatio || 1, Math.sqrt((compact ? 1100000 : 2700000) / (w * h)))
     renderer.setPixelRatio(scale)
     renderer.setSize(w, h)

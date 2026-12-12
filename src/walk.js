@@ -1,3 +1,4 @@
+import { joystick, axes, sideways } from './input.js'
 import { aisleView, windowView } from './photoViews.js'
 import { obstacles } from './model.js'
 
@@ -128,14 +129,22 @@ export function walk(app, ui) {
     clock = 0,
     dirty = true
   let drag = null,
-    stick = null,
     keys = new Set(),
     tx = 0,
     ty = 0
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
   function lookMode(active) {
+    document.documentElement.classList.toggle('immersive', active)
     document.body.classList.toggle('free-look', active)
     if (!active && document.pointerLockElement === canvas) document.exitPointerLock()
+  }
+  function lockMouse() {
+    if (
+      !document.pointerLockElement &&
+      document.documentElement.classList.contains('immersive') &&
+      !matchMedia('(pointer: coarse)').matches
+    )
+      canvas.requestPointerLock?.()?.catch(() => {})
   }
   lookMode(true)
   function stop() {
@@ -169,9 +178,8 @@ export function walk(app, ui) {
   }
   function release() {
     keys.clear()
-    drag = stick = null
+    drag = null
     tx = ty = 0
-    ui.stick.hidden = true
   }
   function play() {
     if (moving) {
@@ -276,7 +284,8 @@ export function walk(app, ui) {
       (moving ||
         dirty ||
         keys.size ||
-        stick ||
+        tx ||
+        ty ||
         Math.abs(targetYaw - yaw) +
           Math.abs(targetPitch - pitch) +
           length(vx, vz) +
@@ -302,6 +311,7 @@ export function walk(app, ui) {
     }
     if (walkCodes.includes(e.code)) {
       e.preventDefault()
+      if (!e.repeat) lockMouse()
       keys.add(e.code)
       manual()
     }
@@ -329,17 +339,16 @@ export function walk(app, ui) {
     manual()
     if (e.pointerType === 'mouse') {
       lookMode(true)
-      if (!document.pointerLockElement) canvas.requestPointerLock?.()?.catch(() => {})
+      lockMouse()
       return
     }
     canvas.setPointerCapture(e.pointerId)
-    const pointer = { x: e.clientX, y: e.clientY, id: e.pointerId }
-    if (e.pointerType === 'touch' && e.clientX < innerWidth * 0.43) {
-      stick = pointer
-      ui.stick.firstElementChild.style.transform = ''
-      Object.assign(ui.stick.style, { left: e.clientX + 'px', top: e.clientY + 'px' })
-      ui.stick.hidden = false
-    } else drag = pointer
+    drag = { x: e.clientX, y: e.clientY, id: e.pointerId }
+  })
+  joystick(ui.stick, manual, (x, y) => {
+    tx = x
+    ty = y
+    dirty = true
   })
   canvas.addEventListener('pointermove', (e) => {
     if (
@@ -352,27 +361,17 @@ export function walk(app, ui) {
         rotate(e.movementX, e.movementY)
       }
     } else if (drag?.id === e.pointerId) {
-      rotate(e.clientX - drag.x, e.clientY - drag.y, 1.87 / innerHeight)
+      const [dx, dy] = axes(e.clientX - drag.x, e.clientY - drag.y)
+      rotate(dx, dy, 1.87 / (sideways() ? innerWidth : innerHeight))
       drag.x = e.clientX
       drag.y = e.clientY
-    } else if (stick?.id === e.pointerId) {
-      let dx = e.clientX - stick.x,
-        dy = e.clientY - stick.y
-      let r = Math.max(49, length(dx, dy))
-      tx = dx / r
-      ty = dy / r
-      ui.stick.firstElementChild.style.transform = 'translate(' + tx * 32 + 'px,' + ty * 32 + 'px)'
     }
   })
-  for (let event of ['lostpointercapture', 'pointercancel', 'pointerup'])
+  for (const event of ['lostpointercapture', 'pointercancel', 'pointerup'])
     canvas.addEventListener(event, (e) => {
       if (e.pointerId === drag?.id) drag = null
-      if (e.pointerId === stick?.id) {
-        stick = null
-        tx = ty = 0
-        ui.stick.hidden = true
-      }
     })
+  addEventListener('resize', release)
   document.addEventListener('pointerlockchange', () => {
     if (!document.pointerLockElement) {
       lookMode(false)

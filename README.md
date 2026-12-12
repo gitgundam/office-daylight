@@ -23,7 +23,7 @@ Open **Office.html** in Chrome. It includes the renderer, scene, materials, and 
 | H | Open or close controls |
 | E | Download a scene-linear OpenEXR frame |
 
-On touchscreens, drag on the left to move and on the right to look. The left thumb control appears on contact. The system reduced-motion preference disables gait and motion-induced roll. The tilt in the window-desk view follows the original phone orientation.
+On touchscreens the view defaults to landscape. Use the fixed nipplejs joystick to walk and drag on the right to look. Portrait screens use a rotated viewport with remapped touch axes. The system reduced-motion preference disables gait and motion-induced roll. The tilt in the window-desk view follows the original phone orientation.
 
 ## How it was made
 

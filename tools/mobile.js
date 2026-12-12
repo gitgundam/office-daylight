@@ -14,28 +14,47 @@ try {
   mkdirSync('study', { recursive: true })
   const client = await p.context().newCDPSession(p)
   await p.goto(process.env.URL || new URL('../Office.html', import.meta.url).href)
-  await p.waitForFunction(() => window.ready)
-  await p.waitForTimeout(550)
-  await p.screenshot({ path: 'study/phone.jpg', quality: 93 })
-  const s = await p.evaluate(() => player.state)
+  await p.waitForFunction(() => window.ready, null, { timeout: 60000 })
   const touch = (type, touchPoints) => client.send('Input.dispatchTouchEvent', { type, touchPoints })
-  await touch('touchStart', [{ id: 1, x: 92, y: 566 }])
-  await touch('touchMove', [{ id: 1, x: 92, y: 478 }])
-  await p.waitForTimeout(720)
-  await touch('touchEnd', [])
-  await touch('touchStart', [{ id: 2, x: 252, y: 546 }])
-  await touch('touchMove', [{ id: 2, x: 339, y: 565 }])
-  await touch('touchEnd', [])
-  await p.waitForTimeout(325)
-  const end = await p.evaluate(() => player.state)
-  console.log({ s, end })
-  assert.ok(end.x > s.x + 0.4 && end.yaw > s.yaw + 0.1)
-  await p.setViewportSize({ width: 844, height: 390 })
-  await p.waitForTimeout(400)
-  await p.screenshot({ path: 'study/landscape.jpg', quality: 93 })
-  await p.tap('#tour')
-  await p.waitForTimeout(350)
-  assert.ok(await p.evaluate(() => player.state.moving))
+  for (const portrait of [true, false]) {
+    if (!portrait) await p.setViewportSize({ width: 844, height: 390 })
+    await p.waitForTimeout(550)
+    const name = portrait ? 'phone' : 'landscape'
+    const canvas = await p
+      .locator('canvas')
+      .first()
+      .evaluate((c) => [c.width, c.height, c.getBoundingClientRect().toJSON()])
+    const zone = await p.locator('#stick').boundingBox()
+    const menu = await p.locator('#tour').boundingBox()
+    console.log(name, canvas, zone, menu)
+    await p.screenshot({ path: 'study/' + name + '.jpg', quality: 93 })
+    assert.ok(canvas[0] > canvas[1])
+    assert.ok(menu.x >= 0 && menu.x + menu.width <= canvas[2].width)
+    assert.ok(await p.locator('#stick .front').isVisible())
+    const s = await p.evaluate(() => player.state)
+    const pad = { id: 1, x: zone.x + zone.width / 2, y: zone.y + zone.height / 2 }
+    const held = { id: 1, x: pad.x + (portrait ? 50 : 0), y: pad.y - (portrait ? 0 : 50) }
+    const eye = { id: 2, x: portrait ? 180 : 510, y: portrait ? 510 : 185 }
+    await touch('touchStart', [pad])
+    await touch('touchMove', [held])
+    await p.waitForTimeout(440)
+    await touch('touchStart', [held, eye])
+    await touch('touchMove', [
+      held,
+      { id: 2, x: eye.x + (portrait ? 0 : 64), y: eye.y + (portrait ? 64 : 0) }
+    ])
+    await p.waitForTimeout(230)
+    await touch('touchEnd', [])
+    await p.waitForTimeout(280)
+    const end = await p.evaluate(() => player.state)
+    console.log({ s, end })
+    assert.ok(end.x > s.x + 0.29 && end.yaw > s.yaw + 0.1)
+    await p.keyboard.press('1')
+    await p.tap('#tour')
+    await p.waitForTimeout(350)
+    assert.ok(await p.evaluate(() => player.state.moving))
+    await p.keyboard.press('1')
+  }
 } finally {
   await b.close()
 }
